@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>365-Day Money Saving Challenge | 2027</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="appShell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brandline">
+        <h1>365-Day Money Saving Challenge</h1>
+        <span class="year-label">2027 · NPR</span>
+      </div>
+      <div class="summary-grid" aria-label="Savings summary">
+        <div class="metric"><span class="metric-label">YEAR GOAL</span><strong class="metric-value" id="goalValue">Rs 66,795</strong></div>
+        <div class="metric"><span class="metric-label">SAVED</span><strong class="metric-value" id="savedValue">Rs 0</strong></div>
+        <div class="metric"><span class="metric-label">REMAINING</span><strong class="metric-value" id="remainingValue">Rs 66,795</strong></div>
+        <div class="metric"><span class="metric-label">DATES COMPLETE</span><strong class="metric-value" id="daysValue">0</strong></div>
+        <div class="metric"><span class="metric-label">DATES OUTSTANDING</span><strong class="metric-value" id="daysLeftValue">365</strong></div>
+      </div>
+      <div class="progress-row">
+        <progress id="progressBar" max="100" value="0" aria-label="Savings progress"></progress>
+        <span id="progressText">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter dates">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter" type="button" data-filter="saved" aria-pressed="false">Saved</button>
+        <button class="filter" type="button" data-filter="remaining" aria-pressed="false">Remaining</button>
+      </div>
+      <div class="actions">
+        <button class="action" id="payTodayButton" type="button">Pay Today</button>
+        <button class="action" id="selectModeButton" type="button" aria-pressed="false">Select dates</button>
+        <label class="method-control" for="methodSelect">Saved via
+          <select id="methodSelect">
+            <option value="">Not set</option>
+            <option>Cash</option>
+            <option>Bank</option>
+            <option>eSewa</option>
+            <option>Khalti</option>
+          </select>
+        </label>
+        <button class="action" id="themeButton" type="button" aria-pressed="false">Dark mode</button>
+        <button class="action" id="backupButton" type="button">↓ Backup</button>
+        <button class="action" id="restoreButton" type="button">↑ Restore</button>
+        <button class="action" id="csvButton" type="button">Export CSV</button>
+        <button class="action danger" id="resetButton" type="button">Reset all</button>
+        <label class="method-control" for="languageSelect">Language
+          <select id="languageSelect"><option value="en">English</option><option value="ne">नेपाली</option></select>
+        </label>
+        <input id="restoreInput" type="file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <div class="feature-grid">
+      <section class="feature-panel">
+        <h2>I have Rs ___</h2>
+        <form id="budgetForm" class="budget-form">
+          <label for="budgetInput">Amount available</label>
+          <input id="budgetInput" type="number" min="1" step="1" inputmode="numeric" placeholder="1,000" required>
+          <button class="action primary" type="submit">Suggest dates</button>
+        </form>
+        <div id="suggestionPanel" class="suggestion-panel" hidden>
+          <p id="suggestionSummary"></p>
+          <ul id="suggestionList"></ul>
+          <div class="inline-actions">
+            <button class="action primary" id="applySuggestions" type="button">Save suggestions</button>
+            <button class="action" id="cancelSuggestions" type="button">Cancel</button>
+          </div>
+        </div>
+      </section>
+      <section class="feature-panel">
+        <div class="selection-header">
+          <h2>Choose dates together</h2>
+          <button class="action primary" id="saveSelectedButton" type="button" disabled>Save selected dates</button>
+        </div>
+        <div class="selection-summary-row">
+          <p id="selectionSummary">Turn on “Select dates”, then tap unsaved dates in the calendar.</p>
+          <button class="action" id="clearSelectionButton" type="button" hidden>Clear selection</button>
+        </div>
+      </section>
+    </div>
+    <div class="insight-grid">
+      <section class="insight-panel">
+        <h2>Expected vs actual</h2>
+        <p id="paceSummary"></p>
+      </section>
+      <section class="insight-panel">
+        <h2>Missed days</h2>
+        <p id="missedSummary"></p>
+        <details id="missedDetails"><summary>Show past unsaved dates</summary><ul id="missedList" class="compact-list"></ul></details>
+      </section>
+      <section class="insight-panel catchup-panel">
+        <h2>Catch-up planner</h2>
+        <p id="catchupSummary"></p>
+        <button class="action" id="catchupButton" type="button">Plan catch-up</button>
+      </section>
+      <section class="insight-panel">
+        <h2>Saved by method</h2>
+        <ul id="methodTotals" class="method-totals"></ul>
+      </section>
+      <section class="insight-panel milestones-panel">
+        <h2>Milestones</h2>
+        <div id="milestones" class="milestones"></div>
+      </section>
+    </div>
+    <section class="months" id="months" aria-label="2027 saving calendar"></section>
+    <div class="insight-grid extra-insights">
+      <section class="insight-panel">
+        <h2>Saving streak</h2>
+        <p id="streakSummary"></p>
+      </section>
+      <section class="insight-panel">
+        <h2>Plan for this week and month</h2>
+        <p id="weekPlan"></p>
+        <p id="monthPlan"></p>
+      </section>
+      <section class="insight-panel chart-panel">
+        <h2>Saved each month</h2>
+        <div id="monthlyChart" class="monthly-chart" role="img" aria-label="Monthly savings chart"></div>
+      </section>
+      <section class="insight-panel" id="yearSummaryPanel" hidden>
+        <h2>2027 year summary</h2>
+        <p id="yearSummary"></p>
+      </section>
+    </div>
+    <div class="feature-grid money-tools">
+      <section class="feature-panel">
+        <h2>Savings goal</h2>
+        <form id="goalForm" class="tool-form">
+          <label for="goalNameInput">What are you saving for?</label>
+          <input id="goalNameInput" type="text" maxlength="60" placeholder="Phone, trip, emergency fund">
+          <label for="goalPriceInput">Price in Rs</label>
+          <input id="goalPriceInput" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 50,000">
+          <button class="action primary" type="submit">Save goal</button>
+        </form>
+        <p id="goalProgress"></p>
+        <progress id="goalProgressBar" max="100" value="0" aria-label="Savings goal progress"></progress>
+      </section>
+      <section class="feature-panel">
+        <h2>Money check</h2>
+        <form id="moneyCheckForm" class="budget-form">
+          <label for="actualMoneyInput">Actual balance in your bank or piggy bank</label>
+          <input id="actualMoneyInput" type="number" min="0" step="1" inputmode="numeric" placeholder="Rs amount" required>
+          <button class="action" type="submit">Compare</button>
+        </form>
+        <p id="moneyCheckResult">Enter your actual balance to compare.</p>
+      </section>
+      <section class="feature-panel">
+        <h2>Withdrawals</h2>
+        <form id="withdrawalForm" class="tool-form">
+          <label for="withdrawalAmount">Amount withdrawn in Rs</label>
+          <input id="withdrawalAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 500" required>
+          <label for="withdrawalReason">Reason</label>
+          <input id="withdrawalReason" type="text" maxlength="100" placeholder="Optional reason">
+          <label for="withdrawalMethod">Method</label>
+          <select id="withdrawalMethod"><option value="">Not set</option><option>Cash</option><option>Bank</option><option>eSewa</option><option>Khalti</option></select>
+          <div class="withdrawal-spacer" aria-hidden="true"></div>
+          <button class="action primary" type="submit">Record withdrawal</button>
+        </form>
+      </section>
+      <section class="feature-panel">
+        <h2>Manual deposit or correction</h2>
+        <form id="adjustmentForm" class="tool-form">
+          <label for="adjustmentType">Activity</label>
+          <select id="adjustmentType"><option value="deposit">Deposit</option><option value="correction">Correction / reversal</option></select>
+          <label for="adjustmentAmount">Amount (negative to subtract)</label>
+          <input id="adjustmentAmount" type="number" step="1" inputmode="numeric" placeholder="e.g. 500 or -50" required>
+          <label for="adjustmentMethod">Method</label>
+          <select id="adjustmentMethod"><option value="">Not set</option><option>Cash</option><option>Bank</option><option>eSewa</option><option>Khalti</option></select>
+          <label for="adjustmentNote">Note</label>
+          <input id="adjustmentNote" type="text" maxlength="120" placeholder="Optional note">
+          <button class="action primary" type="submit">Add ledger entry</button>
+        </form>
+      </section>
+      <p id="currentBalance" class="balance-summary"></p>
+      <section class="feature-panel">
+        <h2>Privacy PIN</h2>
+        <form id="pinForm" class="pin-form">
+          <label for="pinInput">Set a 4-digit PIN</label>
+          <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="4 digits">
+          <button class="action" type="submit">Set PIN</button>
+        </form>
+        <p id="pinStatus"></p>
+        <p class="offline-note" id="pinNote">PIN locks this screen only. Your local data is not encrypted.</p>
+        <div class="inline-actions">
+          <button class="action" id="lockNowButton" type="button" disabled>Lock now</button>
+          <button class="action danger" id="removePinButton" type="button" disabled>Remove PIN</button>
+        </div>
+      </section>
+    </div>
+    <section class="history-section">
+      <details id="historyDetails">
+        <summary id="historySummary">Transaction ledger</summary>
+        <p id="ledgerBalance"></p>
+        <ol id="historyList" class="history-list"></ol>
+      </details>
+      <details id="autoBackupDetails">
+        <summary id="autoBackupSummary">Automatic recovery snapshots</summary>
+        <p id="backupReminder"></p>
+        <ol id="autoBackupList" class="compact-list"></ol>
+      </details>
+    </section>
+    <footer>Tap any date to mark its amount saved. Savings stay on this device. Works offline; no network connection required.</footer>
+  </main>
+  </div>
+  <section id="lockScreen" class="lock-screen" hidden aria-labelledby="lockTitle">
+    <form id="unlockForm" class="lock-dialog">
+      <h1 id="lockTitle">Money Saver is locked</h1>
+      <label for="unlockPin">Enter your 4-digit PIN</label>
+      <input id="unlockPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="4 digits" required>
+      <button class="action primary" type="submit">Unlock</button>
+      <p id="lockError" role="alert"></p>
+    </form>
+  </section>
+  <dialog id="paymentDialog" class="payment-dialog">
+    <form id="paymentForm" class="lock-dialog">
+      <h2 id="paymentTitle">Record savings</h2>
+      <p id="paymentDetail"></p>
+      <label for="paymentAmount">Amount to add (Rs)</label>
+      <input id="paymentAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Amount to pay" required>
+      <label for="paymentMethod">Method</label>
+      <select id="paymentMethod"><option value="">Not set</option><option>Cash</option><option>Bank</option><option>eSewa</option><option>Khalti</option></select>
+      <label for="paymentNote">Note</label>
+      <input id="paymentNote" type="text" maxlength="120" placeholder="Optional note">
+      <div class="inline-actions">
+        <button class="action primary" type="submit">Record payment</button>
+        <button class="action" id="cancelPayment" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
